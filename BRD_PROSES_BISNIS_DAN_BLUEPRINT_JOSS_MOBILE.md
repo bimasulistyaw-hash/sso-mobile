@@ -1,8 +1,8 @@
 # BUSINESS REQUIREMENTS DOCUMENT (BRD) & BLUEPRINT PROSES BISNIS
 ## APLIKASI JOSS MOBILE (JOMBANG ONE STOP SERVICE) - FASE 2
 
-**Versi Dokumen:** 1.0 (Final Draft)  
-**Tanggal Dokumen:** 12 Oktober 2026  
+**Versi Dokumen:** 1.1 (Updated Blueprint & Penyelarasan Modul Final)  
+**Tanggal Dokumen:** 3 Desember 2026  
 **Dibuat Oleh:** Tim Pengembang & Tim Analis Sistem (Business Analyst) JOSS Mobile  
 **Nama Aplikasi:** JOSS Mobile (Jombang One Stop Service Mobile)  
 **Instansi Pemilik:** Dinas Komunikasi dan Informatika Kabupaten Jombang  
@@ -14,6 +14,7 @@
 | Versi Dokumen | Tanggal | Penyusun Revisi | Keterangan Perubahan | Nomer Dokumen Revisi |
 |---|---|---|---|---|
 | 1.0 | 12 Oktober 2026 | Tim Analis Sistem & Solusi TI | Penyusunan draf final BRD, Proses Bisnis (As-Is & To-Be), Arsitektur Fitur, dan Blueprint Teknis JOSS Mobile Fase 2 | BRD-JOSS-MOB-2026-V1.0 |
+| 1.1 | 3 Desember 2026 | Tim Analis Sistem & Pengembang | Penyelarasan final desain Figma & aturan bisnis: Registrasi e-KYC 3 langkah, Reset Password via link Keycloak, Modul E-Office ASN (Presensi Read-Only, Aktivitas, Verifikasi Khusus Kepala Bidang, TPP HTML Dinamis), Modul Presensi Non-ASN (Geofencing GPS & Swafoto), Modul Berita Daerah, Direktori POI + Google Maps, Button Telepon 112, dan Pusat Notifikasi | BRD-JOSS-MOB-2026-V1.1 |
 
 > [!WARNING]
 > **Panduan Change Request (Perubahan Tengah Jalan):** Jika terdapat penyesuaian fungsionalitas, parameter API, atau regulasi pasca-kickoff, naikkan nomor versi dokumen di atas. Pada bab proses bisnis/aturan yang terdampak, sematkan penanda khusus seperti `🆕 [UPDATE v1.1 - Judul Perubahan]` guna mempermudah pelacakan implementasi oleh tim pengembang dan verifikasi QA.
@@ -48,8 +49,14 @@
   - [10.2. Alur Proses Pendaftaran Warga & Unggah Dokumen KYC](#102-alur-proses-pendaftaran-warga--unggah-dokumen-kyc)
   - [10.3. Alur Proses Autentikasi Terpusat SSO Keycloak & Refresh Token](#103-alur-proses-autentikasi-terpusat-sso-keycloak--refresh-token)
   - [10.4. Alur Proses Akses Katalog Layanan & In-App Webview SSO Bypass Gateway](#104-alur-proses-akses-katalog-layanan--in-app-webview-sso-bypass-gateway)
-  - [10.5. Alur Proses Notifikasi Terpadu (FCM Push & Local Notification)](#105-alur-proses-notifikasi-terpadu-fcm-push--local-notification)
+  - [10.5. Alur Proses Notifikasi Terpadu (FCM Push & Pusat Notifikasi)](#105-alur-proses-notifikasi-terpadu-fcm-push--pusat-notifikasi)
   - [10.6. Alur Verifikasi & Pengesahan Status KYC Warga](#106-alur-verifikasi--pengesahan-status-kyc-warga)
+  - [10.7. Alur Proses Modul E-Office ASN (Khusus Pegawai)](#107-alur-proses-modul-e-office-asn-khusus-pegawai)
+  - [10.8. Alur Proses Modul Berita Daerah ("Kabar Jombang")](#108-alur-proses-modul-berita-daerah-kabar-jombang)
+  - [10.9. Alur Proses Modul Direktori Point-of-Interest (POI) & Google Maps](#109-alur-proses-modul-direktori-point-of-interest-poi--google-maps)
+  - [10.10. Alur Proses Modul BUTTON TELEPON (Call Center 112)](#1010-alur-proses-modul-button-telepon-call-center-112)
+  - [10.11. Alur Proses Lupa & Reset Kata Sandi via Tautan Email Keycloak](#1011-alur-proses-lupa--reset-kata-sandi-via-tautan-email-keycloak)
+  - [10.12. Alur Proses Modul Presensi Non-ASN (Geofencing GPS & Swafoto)](#1012-alur-proses-modul-presensi-non-asn-geofencing-gps--swafoto)
 - [11. TUJUAN PENGEMBANGAN APLIKASI](#11-tujuan-pengembangan-aplikasi)
   - [11.1. Tujuan Strategis](#111-tujuan-strategis)
   - [11.2. Tujuan Operasional](#112-tujuan-operasional)
@@ -60,12 +67,14 @@
 - [13. IDENTIFIKASI & DAFTAR KEBUTUHAN SISTEM](#13-identifikasi--daftar-kebutuhan-sistem)
   - [13.1. Pemetaan Pekerjaan Utama: Tim Pengembang MBO (Konsultan)](#131-pemetaan-pekerjaan-utama-tim-pengembang-mbo-konsultan)
   - [13.2. Pemetaan Tugas Rumah (PR): Tim Programmer Diskominfo Kabupaten Jombang](#132-pemetaan-tugas-rumah-pr-tim-programmer-diskominfo-kabupaten-jombang)
-  - [13.3. Matriks Kebutuhan Fungsional Lengkap (FR-01 s/d FR-27)](#133-matriks-kebutuhan-fungsional-lengkap-fr-01-sd-fr-27)
+  - [13.3. Matriks Kebutuhan Fungsional Lengkap (FR-01 s/d FR-30)](#133-matriks-kebutuhan-fungsional-lengkap-fr-01-sd-fr-30)
 - [14. ATURAN BISNIS (BUSINESS RULES)](#14-aturan-bisnis-business-rules)
   - [14.1. Aturan Identitas, Akun & Registrasi KYC](#141-aturan-identitas-akun--registrasi-kyc)
   - [14.2. Aturan Keamanan Sesi, Token & Enkripsi Kredensial](#142-aturan-keamanan-sesi-token--enkripsi-kredensial)
   - [14.3. Aturan Akses Katalog & SSO In-App WebView Bypass](#143-aturan-akses-katalog--sso-in-app-webview-bypass)
   - [14.4. Aturan Penyiaran Notifikasi & Kanal Pengaduan](#144-aturan-penyiaran-notifikasi--kanal-pengaduan)
+  - [14.5. Aturan Bisnis Modul E-Office ASN (Khusus Pegawai)](#145-aturan-bisnis-modul-e-office-asn-khusus-pegawai)
+  - [14.6. Aturan Bisnis Modul Berita, POI & Button Telepon 112](#146-aturan-bisnis-modul-berita-poi--button-telepon-112)
 - [15. JENIS PENGGUNA](#15-jenis-pengguna)
 - [16. HAK AKSES PENGGUNA](#16-hak-akses-pengguna)
 - [17. JENIS DATA YANG DIKELOLA](#17-jenis-data-yang-dikelola)
@@ -134,13 +143,16 @@ Sesuai dengan kesepakatan pembagian tugas kerja (*Responsibility Assignment Matr
 Mengacu pada spesifikasi kesenjangan arsitektur mobile pada berkas [FITUR_DAN_API.md](file:///d:/sso_jos/FITUR_DAN_API.md):
 1. **Rancang Bangun Flutter Mobile App:** Membangun antarmuka dan *business logic* berbasis *Clean Architecture* dan *BLoC Pattern* untuk Android dan iOS.
 2. **Autentikasi SSO Keycloak Terpusat:** Integrasi alur login OAuth 2.0 ROPC grant (`sso-v2.jombangkab.go.id`), auto-login, auto-refresh token, profil akun, dan logout.
-3. **Pendaftaran Warga & e-KYC 4 Tahap:** Formulir 4 langkah (Data diri, Kontak WA `+62`/`08`, Alamat cascading, Unggah berkas KTP & Selfie) serta integrasi multipart ke `micro-joss-daftar`.
+3. **Pendaftaran Warga & e-KYC 3 Tahap `🆕 [UPDATE v1.1]`:** Formulir 3 langkah (Langkah 1: Data diri, kontak WA `+62`/`08` & kata sandi; Langkah 2: Alamat cascading; Langkah 3: Unggah berkas KTP & Selfie + persetujuan S&K) serta integrasi multipart ke `micro-joss-daftar`.
 4. **Cascading Master Wilayah:** Integrasi API wilayah bertingkat dari `micro-wilayah-administratif` (Provinsi $\rightarrow$ Kabupaten $\rightarrow$ Kecamatan $\rightarrow$ Kelurahan).
 5. **Katalog Layanan & Pelacak Akses:** Integrasi direktori menu dan kategori dari `micro-joss-menu`, pencarian real-time, dan pencatatan metrik klik via `POST /counter`.
 6. **In-App WebView SSO Gateway:** Wadah peramban aman (`flutter_inappwebview`) dengan injeksi token otomatis (`/mobile?token=<access_token>`) saat `authBypassMobile == true`.
-7. **Penerima Push & Local Notification:** Integrasi Firebase Messaging (FCM), registrasi token perangkat, penanganan *high importance channel* lokal, dan UI Pusat Riwayat Notifikasi.
-8. **Keamanan Perangkat Keras:** Enkripsi kredensial pada Android KeyStore / iOS Keychain via `flutter_secure_storage` serta pengaburan rahasia klien Keycloak via `envied`.
-9. **Alih Pengetahuan (ToT):** Pelaksanaan transfer of knowledge teknis kepada tim programmer Diskominfo Jombang.
+7. **Penerima Push & Pusat Notifikasi `🆕 [UPDATE v1.1]`:** Integrasi Firebase Messaging (FCM Dual-Mode: Broadcast & Personal), penanganan *high importance channel* lokal, pengelompokan riwayat tanggal, serta tombol aksi berkas (`Bukti Pengambilan`, `Unduh PDF`, `Lihat Berkas`).
+8. **Modul E-Office ASN (Khusus Pegawai) `🆕 [UPDATE v1.1]`:** Antarmuka khusus pegawai (`ROLE_ASN`) mencakup Presensi (*Read-Only* histori & rekap), Aktivitas (input/ubah/hapus & detail RHK), Verifikasi Aktivitas (khusus **Kepala Bidang/Atasan**; *disabled* untuk Staff), dan TPP (render **HTML dinamis** dari respons API Jombang).
+9. **Modul Presensi Non-ASN (Geofencing GPS & Swafoto) `🆕 [UPDATE v1.1]`:** Antarmuka khusus Tenaga Kerja Non-ASN (`ROLE_NON_ASN`) di kategori *Kepegawaian* mencakup peta lokasi GPS real-time, validasi geofencing radius kantor, proteksi *Anti-Fake GPS* & *Anti-Root*, swafoto *clock-in* / *clock-out* beserta pratinjau, serta rekap riwayat presensi.
+9. **Modul Publik Daerah (Berita, Direktori POI & Button Telepon 112) `🆕 [UPDATE v1.1]`:** Feeds berita resmi *Kabar Jombang* lengkap dengan pencarian & filter tanggal/jenis, peta interaktif POI beserta navigasi langsung ke Google Maps (*Rute ke Sana*), serta tombol darurat *Call 112* dengan dialog konfirmasi sebelum membuka dialer OS.
+10. **Keamanan Perangkat Keras:** Enkripsi kredensial pada Android KeyStore / iOS Keychain via `flutter_secure_storage` serta pengaburan rahasia klien Keycloak via `envied`.
+11. **Alih Pengetahuan (ToT):** Pelaksanaan transfer of knowledge teknis kepada tim programmer Diskominfo Jombang.
 
 #### B. Lingkup Prasyarat & Tugas Rumah (PR) Tim Programmer Diskominfo Jombang:
 Mengacu pada hasil isian kuesioner oleh Kabid Aptika:
@@ -248,7 +260,7 @@ Berdasarkan evaluasi terhadap kondisi eksisting, teridentifikasi sejumlah kendal
 
 ### 9.1. Alur Layanan Setelah Digitalisasi
 Dengan diterapkannya aplikasi JOSS Mobile Fase 2, transformasi proses bisnis diarahkan ke model pelayanan satu pintu terpadu:
-1. **Satu Akun Terverifikasi untuk Seluruh Layanan:** Pengguna cukup melakukan satu kali pendaftaran di JOSS Mobile dengan alur 4 tahap terstandarisasi. Data diverifikasi secara terpadu melalui e-KYC (KTP & swafoto) yang langsung terhubung ke Keycloak SSO.
+1. **Satu Akun Terverifikasi untuk Seluruh Layanan:** Pengguna cukup melakukan satu kali pendaftaran di JOSS Mobile dengan alur 3 tahap terstandarisasi. Data diverifikasi secara terpadu melalui e-KYC (KTP & swafoto) yang langsung terhubung ke Keycloak SSO.
 2. **Katalog Cerdas & Akses Langsung (Single Window):** Pengguna dapat mencari seluruh katalog layanan OPD dari beranda aplikasi JOSS Mobile. Saat layanan dipilih, aplikasi mengaktifkan gerbang *In-App WebView SSO Gateway* yang secara otomatis menyuntikkan token otentikasi aktif (`?token=<access_token>`), sehingga pengguna langsung masuk ke halaman layanan OPD tanpa perlu login ulang.
 3. **Penyampaian Informasi & Notifikasi Proaktif:** Pembaruan status verifikasi akun, pengumuman daerah, dan tindak lanjut permohonan dikirimkan secara seketika melalui *Push Notification* langsung ke layar ponsel pintar pengguna.
 4. **Keamanan Bertingkat & Enkripsi Kredensial:** Token autentikasi dan kunci sesi disimpan di dalam brankas perangkat terenkripsi (*EncryptedSharedPreferences / Keychain*), sementara kode rahasia aplikasi disamarkan (*obfuscated*) menggunakan library C/Dart biner untuk menangkal serangan dekompilasi.
@@ -259,7 +271,7 @@ Dengan diterapkannya aplikasi JOSS Mobile Fase 2, transformasi proses bisnis dia
 |---|---|---|
 | **Akses Saluran** | Tersebar di berbagai situs web peramban desktop yang belum ramah layar sentuh ponsel. | Terpusat dalam satu aplikasi *Cross-Platform Mobile App* (Flutter) untuk Android & iOS yang modern dan intuitif. |
 | **Mekanisme Login** | Multi-login; pengguna membuat dan menghafal *username/password* berbeda di tiap OPD. | *Single Sign-On (SSO)* terpusat berbasis Keycloak OAuth 2.0; satu akun untuk seluruh layanan daerah. |
-| **Pendaftaran & KYC** | Pengisian formulir manual berulang di tiap dinas; verifikasi KTP fisik di loket pelayanan. | Pendaftaran terpadu 4 langkah dengan validasi berjenjang master wilayah dan unggah dokumen digital e-KYC (KTP + selfie). |
+| **Pendaftaran & KYC** | Pengisian formulir manual berulang di tiap dinas; verifikasi KTP fisik di loket pelayanan. | Pendaftaran terpadu 3 langkah dengan validasi berjenjang master wilayah dan unggah dokumen digital e-KYC (KTP + selfie). |
 | **Akses Aplikasi OPD** | Pengguna keluar dari portal dan login ulang secara manual di situs web OPD terkait. | *Seamless In-App WebView SSO Gateway*; sistem menyuntikkan token autentikasi aktif secara otomatis. |
 | **Kanal Notifikasi** | Bergantung pada SMS manual atau pengguna harus mengecek situs web dinas secara berkala. | *Real-Time Push Notification* melalui Firebase Cloud Messaging (FCM) dan pusat notifikasi terfilter di aplikasi. |
 | **Penyimpanan Kredensial** | Disimpan pada penyimpanan lokal peramban (*localStorage / cookies*) yang rentan skrip XSS. | Disimpan di dalam brankas perangkat terenkripsi tingkat perangkat keras (*flutter_secure_storage* / Keychain / KeyStore). |
@@ -277,14 +289,16 @@ Dokumen ini memetakan seluruh interaksi fungsional antara pengguna, antarmuka mo
 flowchart LR
     subgraph Aktor
         U["Warga / Pengguna Publik"]
-        A["Pegawai / ASN Jombang"]
+        NA["Tenaga Kerja Non-ASN"]
+        A["Pegawai / ASN Staff"]
+        KB["Kepala Bidang / Atasan ASN"]
         ADM["Admin / Verifikator Diskominfo"]
     end
 
     subgraph Sistem ["Sistem JOSS Mobile Fase 2"]
-        UC01["UC-01: Registrasi Akun Warga 4 Langkah"]
+        UC01["UC-01: Registrasi Akun Warga 3 Langkah"]
         UC02["UC-02: Unggah Dokumen KYC (KTP dan Selfie)"]
-        UC03["UC-03: Login Terpusat SSO Keycloak"]
+        UC03["UC-03: Login Terpusat SSO Keycloak & Reset Sandi"]
         UC04["UC-04: Kelola Sesi dan Refresh Token"]
         UC05["UC-05: Lihat Status Profil dan Verifikasi KYC"]
         UC06["UC-06: Cari dan Telusuri Katalog Layanan OPD"]
@@ -292,6 +306,11 @@ flowchart LR
         UC08["UC-08: Terima dan Kelola Push Notifikasi"]
         UC09["UC-09: Akses Portal Bantuan dan Pengaduan Helpdesk"]
         UC10["UC-10: Verifikasi dan Validasi Berkas KYC Warga"]
+        UC11["UC-11: E-Office ASN (Presensi Read-Only, Aktivitas, TPP HTML)"]
+        UC12["UC-12: Verifikasi Aktivitas Bawahan (Khusus Kepala Bidang)"]
+        UC13["UC-13: Berita Kabar Jombang & Direktori POI + Google Maps"]
+        UC14["UC-14: Button Telepon Darurat Call 112"]
+        UC15["UC-15: Presensi Non-ASN (GPS Geofencing, Swafoto & Riwayat)"]
     end
 
     U --> UC01
@@ -302,6 +321,16 @@ flowchart LR
     U --> UC07
     U --> UC08
     U --> UC09
+    U --> UC13
+    U --> UC14
+
+    NA --> UC03
+    NA --> UC04
+    NA --> UC06
+    NA --> UC08
+    NA --> UC13
+    NA --> UC14
+    NA --> UC15
 
     A --> UC03
     A --> UC04
@@ -309,6 +338,12 @@ flowchart LR
     A --> UC06
     A --> UC07
     A --> UC08
+    A --> UC11
+    A --> UC13
+    A --> UC14
+
+    KB --> UC11
+    KB --> UC12
 
     ADM --> UC10
 ```
@@ -317,22 +352,27 @@ flowchart LR
 
 | Kode Use Case | Nama Use Case | Aktor Terlibat | Deskripsi Interaksi Fungsional |
 |---|---|---|---|
-| `UC-01` | Registrasi Akun Warga 4 Langkah | Calon Pengguna (Warga) | Calon pengguna memasukkan NIK, data diri, kontak WhatsApp, kata sandi, dan memilih wilayah administratif secara berjenjang. |
-| `UC-02` | Unggah Dokumen KYC | Calon Pengguna (Warga) | Pengguna mengambil foto KTP fisik dan swafoto wajah langsung dari kamera ponsel atau galeri dan mengunggahnya ke server pendaftaran. |
-| `UC-03` | Login Terpusat SSO Keycloak | Warga & ASN | Pengguna memasukkan kredensial (NIK/Username dan Password). Sistem melakukan pertukaran token ke server Keycloak via ROPC grant. |
+| `UC-01` | Registrasi Akun Warga 3 Langkah `🆕 [UPDATE v1.1]` | Calon Pengguna (Warga) | Calon pengguna memasukkan NIK, nama, jenis kelamin, email, no. WhatsApp, kata sandi, dan memilih wilayah domisili secara berjenjang. |
+| `UC-02` | Unggah Dokumen KYC | Calon Pengguna (Warga) | Pengguna mengambil foto KTP fisik dan swafoto memegang KTP melalui kamera/galeri dan mengunggahnya ke server pendaftaran. |
+| `UC-03` | Login Terpusat SSO Keycloak & Reset Sandi | Warga & ASN | Pengguna login via ROPC grant atau mengajukan permohonan reset kata sandi melalui tautan email resmi Keycloak. |
 | `UC-04` | Kelola Sesi & Refresh Token | Sistem (Internal) & Pengguna | Aplikasi secara proaktif memperbarui *access token* yang hampir kedaluwarsa menggunakan *refresh token* tanpa memutus alur pengguna. |
 | `UC-05` | Lihat Status Profil & Akun KYC | Warga & ASN | Pengguna memeriksa lencana status verifikasi (Belum Terverifikasi, Menunggu, Terverifikasi, Ditolak) pada kartu profil dan banner beranda. |
-| `UC-06` | Cari & Telusuri Katalog Layanan | Warga & ASN | Pengguna mencari layanan publik berdasarkan kata kunci, kategori dinas, atau memilih dari grid 8 layanan paling populer di Jombang. |
+| `UC-06` | Cari & Telusuri Katalog Layanan | Warga & ASN | Pengguna mencari layanan publik berdasarkan kata kunci, kategori dinas, atau memilih dari grid layanan populer di Jombang. |
 | `UC-07` | Akses Layanan via SSO In-App WebView | Warga & ASN | Pengguna membuka layanan web dinas langsung di dalam aplikasi; sistem menyuntikkan token aktif sehingga layanan terbuka dalam status terotentikasi. |
-| `UC-08` | Terima & Kelola Notifikasi | Warga & ASN | Pengguna menerima pemberitahuan instan FCM pada status bar perangkat serta dapat membaca riwayat pengumuman di Pusat Notifikasi. |
+| `UC-08` | Terima & Kelola Notifikasi | Warga & ASN | Pengguna menerima pemberitahuan instan FCM pada status bar, melihat daftar notifikasi terkelompok tanggal, dan mengakses aksi berkas (`Bukti Pengambilan`, `Unduh PDF`, `Lihat Berkas`). |
 | `UC-09` | Akses Portal Bantuan Helpdesk | Warga & ASN | Pengguna mengakses pusat bantuan, FAQ, dan kanal Helpdesk Pemkab Jombang secara langsung dari menu pengaturan/sidebar. |
 | `UC-10` | Verifikasi Berkas KYC Warga | Admin / Verifikator Diskominfo | Petugas Diskominfo memeriksa kecocokan data NIK, foto KTP, dan swafoto pemohon pada dashboard admin web lalu memberikan status pengesahan. |
+| `UC-11` | E-Office ASN (Presensi, Aktivitas, TPP) `🆕 [UPDATE v1.1]` | Pegawai Staff & Kepala Bidang | Pegawai mengakses rekap/histori Presensi (*read-only*), input/ubah/hapus Aktivitas harian, dan melihat rincian TPP (render respons HTML dinamis dari API). |
+| `UC-12` | Verifikasi Aktivitas Bawahan `🆕 [UPDATE v1.1]` | Kepala Bidang / Atasan ASN | Kepala Bidang meninjau daftar bawahan, capaian poin bulanan, serta menyetujui/menolak aktivitas bawahan (satuan atau *bulk*); tombol ini *disabled* bagi Staff. |
+| `UC-13` | Berita Daerah & Direktori POI `🆕 [UPDATE v1.1]` | Warga & ASN | Pengguna membaca berita resmi *Kabar Jombang* (pencarian & filter jenis/tanggal) serta menjelajahi peta lokasi POI dan membuka rute navigasi langsung di Google Maps. |
+| `UC-14` | Button Telepon Darurat Call 112 `🆕 [UPDATE v1.1]` | Warga & ASN | Pengguna menekan tombol *Call 112* pada navigasi bawah, mengonfirmasi pop-up dialog, dan dialihkan ke Phone Dialer OS dengan nomor `112` terisi otomatis. |
+| `UC-15` | Presensi Non-ASN (Geofencing & Swafoto) `🆕 [UPDATE v1.1]` | Tenaga Kerja Non-ASN | Tenaga Kerja Non-ASN melakukan presensi masuk/pulang berbasis peta GPS, validasi geofencing radius, proteksi Anti-Fake GPS, swafoto verifikasi, dan melihat rekap riwayat presensi. |
 
 ---
 
-### 10.2. Alur Proses Pendaftaran Warga & Unggah Dokumen KYC
+### 10.2. Alur Proses Pendaftaran Warga & Unggah Dokumen KYC `🆕 [UPDATE v1.1 - Penyelarasan 3 Langkah]`
 
-Diagram aktivitas ini menggambarkan tata cara calon pengguna melakukan pendaftaran akun baru secara berurutan melewati 4 tahapan formulir dinamis hingga data tersimpan di `micro-joss-daftar`.
+Diagram aktivitas ini menggambarkan tata cara calon pengguna melakukan pendaftaran akun baru secara berurutan melewati **3 tahapan formulir dinamis** hingga data tersimpan di `micro-joss-daftar`.
 
 ```mermaid
 sequenceDiagram
@@ -343,16 +383,12 @@ sequenceDiagram
     participant Reg as Microservice Pendaftaran
     participant KC as Keycloak SSO Server
 
-    W->>M: Buka Halaman Pendaftaran Akun
-    Note over W,M: Tahap 1: Data Diri (Nama, NIK 16 digit, Kelamin, Tgl Lahir)
-    W->>M: Masukkan Data Diri & Klik Lanjut
-    M->>M: Validasi Format NIK (16 angka numerik)
+    W->>M: Tap "Daftar disini" dari Halaman Login
+    Note over W,M: Langkah 1/3: Data Diri, Kontak & Akun (NIK 16 digit, Nama, Kelamin, Email, No WA +62/08, Kata Sandi)
+    W->>M: Masukkan Data Diri, Kontak & Kata Sandi lalu Klik Selanjutnya
+    M->>M: Validasi NIK 16 digit, Format Email, No WA & Aturan Kata Sandi
     
-    Note over W,M: Tahap 2: Kontak & Akun (Email, No WA +62/08, Password)
-    W->>M: Masukkan Kontak & Sandi Akun
-    M->>M: Validasi Format Email, No WA & Kompleksitas Sandi
-    
-    Note over W,M: Tahap 3: Alamat & Wilayah Domisili Berjenjang
+    Note over W,M: Langkah 2/3: Alamat & Wilayah Domisili Berjenjang
     M->>Wl: GET master/provinsi
     Wl-->>M: Daftar Provinsi
     W->>M: Pilih Provinsi
@@ -364,18 +400,18 @@ sequenceDiagram
     W->>M: Pilih Kecamatan
     M->>Wl: GET master/kelurahan?kec_id=...
     Wl-->>M: Daftar Kelurahan
-    W->>M: Masukkan RT, RW, Kode Pos, & Alamat Detail
+    W->>M: Masukkan RT, RW, Kode Pos, & Alamat Detail lalu Klik Selanjutnya
     
-    Note over W,M: Tahap 4: Dokumen KYC & Persetujuan
-    W->>M: Ambil/Unggah Foto Fisik KTP & Foto Swafoto (Selfie)
-    W->>M: Centang Persetujuan Syarat, Ketentuan & Kebijakan Privasi
-    W->>M: Klik "Kirim Pendaftaran"
+    Note over W,M: Langkah 3/3: Lampirkan Identitas e-KYC & Persetujuan
+    W->>M: Ambil/Unggah Foto Fisik KTP & Swafoto dengan KTP
+    W->>M: Centang Persetujuan Syarat & Ketentuan serta Kebijakan Privasi
+    W->>M: Klik "Kirim Data Sekarang"
     
     M->>Reg: POST /registrasi/submit (Multipart Form: Data + KTP + Selfie)
     alt Berhasil Disimpan
         Reg->>KC: Inisialisasi User Akun (Role: WARGA, Status: PENDING_KYC)
         Reg-->>M: Respons 200 OK (Pendaftaran Berhasil)
-        M-->>W: Tampilkan Dialog Sukses & Arahkan ke Layar Login
+        M-->>W: Tampilkan Layar "Selamat, Akunmu Sedang Diverifikasi"
     else Terjadi Duplikasi NIK / Format Tidak Valid
         Reg-->>M: Respons 400/409 (NIK Sudah Terdaftar / Data Tidak Valid)
         M-->>W: Tampilkan Pesan Galat yang Spesifik
@@ -386,11 +422,10 @@ sequenceDiagram
 
 | Fase Operasional | Aksi Pengguna & Validasi Sistem | Parameter Kunci / Endpoint Terkait | Status Akhir |
 |---|---|---|---|
-| **Langkah 1: Identitas Pribadi** | Pengguna menginput Nama Lengkap, NIK, Jenis Kelamin, dan Tanggal Lahir. Sistem memvalidasi panjang NIK wajib tepat 16 digit numerik. | Client-side Regex: `^[0-9]{16}$` | Data tersimpan di memory state `RegistrationBloc`. |
-| **Langkah 2: Informasi Akun** | Pengguna menginput Alamat Email aktif, Nomor WhatsApp, dan Kata Sandi (minimal 8 karakter). Sistem menormalkan nomor WA ke format Indonesia (`+62` / `08`). | Client-side Email & Phone Normalizer | Validasi lolos; berpindah ke Langkah 3. |
-| **Langkah 3: Domisili Berjenjang** | Sistem meminta daftar wilayah ke server secara dinamis: Provinsi $\rightarrow$ Kabupaten $\rightarrow$ Kecamatan $\rightarrow$ Kelurahan. Pengguna melengkapi nomor RT, RW, dan alamat jalan. | `GET /master/provinsi`<br>`GET /master/kabupaten`<br>`GET /master/kecamatan`<br>`GET /master/kelurahan` | Objek wilayah terpilih dikaitkan ke data pendaftaran. |
-| **Langkah 4: Berkas KYC** | Pengguna mengambil foto KTP dan foto selfie wajah. Pengguna menyetujui pernyataan kebenaran data dan kebijakan privasi. | File image picker (MIME: `.jpg`, `.jpeg`, `.png`, max 5MB) | Form multipart siap dikirim. |
-| **Pengiriman & Eksekusi** | Aplikasi mengirim data lengkap beserta berkas fisik via *multipart/form-data* ke microservice pendaftaran. | `POST /registrasi/submit` (Header: `User-Agent: yaak`) | Akun terbentuk di Keycloak; berkas KYC masuk antrean verifikasi. |
+| **Langkah 1/3: Data Diri, Kontak & Kata Sandi** | Pengguna menginput NIK (16 digit numerik), Nama Lengkap sesuai KTP, Jenis Kelamin, Email, Nomor WhatsApp (`+62` / `08`), Kata Sandi (`8-12` karakter, huruf besar, kecil, angka, karakter khusus `#?!&@`), dan Konfirmasi Kata Sandi. | Client-side Regex NIK `^[0-9]{16}$`, Email, Phone Normalizer & Password Validator | Data tersimpan di memory state `RegistrationBloc`. |
+| **Langkah 2/3: Alamat Domisili Berjenjang** | Sistem meminta daftar wilayah ke server secara dinamis: Provinsi $\rightarrow$ Kabupaten $\rightarrow$ Kecamatan $\rightarrow$ Kelurahan. Pengguna melengkapi nomor RT, RW, Kode Pos (5 digit), dan Alamat Detail. | `GET /master/provinsi`<br>`GET /master/kabupaten`<br>`GET /master/kecamatan`<br>`GET /master/kelurahan` | Objek wilayah terpilih dikaitkan ke data pendaftaran. |
+| **Langkah 3/3: Dokumen e-KYC & Persetujuan** | Pengguna mengunggah Foto KTP dan Swafoto dengan KTP (preview nama & ukuran file + opsi *Ganti file*), lalu mencentang persetujuan Syarat & Ketentuan serta Kebijakan Privasi sebelum tombol **`Kirim Data Sekarang`** aktif. | File image capture/picker (MIME: `.jpg`, `.jpeg`, `.png`, max 5MB) | Form multipart siap dikirim. |
+| **Pengiriman & Eksekusi** | Aplikasi mengirim data lengkap beserta berkas fisik via *multipart/form-data* ke microservice pendaftaran, lalu menampilkan konfirmasi *"Selamat, Akunmu Sedang Diverifikasi"*. | `POST /registrasi/submit` (Header: `User-Agent: yaak`) | Akun terbentuk di Keycloak; berkas KYC masuk antrean verifikasi. |
 
 ---
 
@@ -489,7 +524,7 @@ flowchart TD
 
 ---
 
-### 10.5. Alur Proses Notifikasi Terpadu (FCM Push & Local Notification)
+### 10.5. Alur Proses Notifikasi Terpadu (FCM Push & Pusat Notifikasi) `🆕 [UPDATE v1.1]`
 
 ```mermaid
 sequenceDiagram
@@ -500,23 +535,25 @@ sequenceDiagram
     participant NL as NotificationListBloc & Database Lokal
 
     DEV->>FCM: Registrasi Perangkat & Dapatkan FCM Token Perangkat
-    DEV->>S: Simpan/Sinkronisasi FCM Token Pengguna ke Backend
+    DEV->>S: Simpan/Sinkronisasi FCM Token (Broadcast Topic & Personal User ID)
     
-    Note over S,DEV: Terjadi Peristiwa (Contoh: Pengumuman Resmi / Dokumen Selesai)
-    S->>FCM: Kirim Pesan Push (Payload: Title, Body, Category, DeepLink)
-    FCM->>DEV: Broadcast Push Notification ke Ponsel Pengguna
+    Note over S,DEV: Terjadi Peristiwa (Broadcast Pengumuman / Personal: e-KTP, Presensi, Talenta, JDIH)
+    S->>FCM: Kirim Pesan Push (Payload: Title, Body, Source, ActionButtons, DeepLink)
+    FCM->>DEV: Push Notification ke Ponsel Pengguna
     
     alt Aplikasi Berjalan di Depan Layar (Foreground)
         DEV->>DEV: Tangkap Event onMessage
         DEV->>DEV: Panggil flutter_local_notifications (Channel: high_importance)
-        DEV-->>DEV: Munculkan Heads-Up Banner Notifikasi di Layar
+        DEV-->>DEV: Munculkan Heads-Up Banner Notifikasi & Dot Hijau pada Lonceng Beranda
     else Aplikasi di Latar Belakang / Mati (Background / Terminated)
         DEV-->>DEV: Ditangani oleh System Tray Notifikasi Android/iOS
     end
     
-    DEV->>NL: Tambahkan Data ke Riwayat Notifikasi Lokal
-    NL-->>DEV: Perbarui Lencana Belum Dibaca (Unread Badge) pada Menu
+    DEV->>NL: Kelompokkan Notifikasi per Tanggal (HARI INI / KEMARIN)
+    NL-->>DEV: Tampilkan Kartu Aksi (Bukti Pengambilan / Unduh PDF / Lihat Berkas)
 ```
+
+* **Pemutusan Token saat Logout:** Saat pengguna logout dari aplikasi, aplikasi wajib melakukan *unlink* `device_fcm_token` dari User ID/NIP tersebut di backend agar notifikasi personal tidak terkirim ke akun lain pada perangkat yang sama.
 
 ---
 
@@ -534,6 +571,118 @@ flowchart LR
     
     F --> H["Kirim Push Notification:<br>Selamat! Akun JOSS Anda Telah Terverifikasi"]
     E --> I["Kirim Push Notification:<br>Verifikasi Akun Gagal: Silakan Unggah Ulang Dokumen"]
+```
+
+---
+
+### 10.7. Alur Proses Modul E-Office ASN (Khusus Pegawai) `🆕 [UPDATE v1.1]`
+
+Modul **E-Office** bersifat **eksklusif bagi Pegawai/ASN Pemerintah Kabupaten Jombang** (`ROLE_ASN`) dan tertutup bagi akun masyarakat umum. Di dalam modul E-Office, hak akses dibedakan berdasarkan peran struktural menjadi **Kepala Bidang / Atasan** dan **Staff / Non-Atasan**.
+
+```mermaid
+flowchart TD
+    Start([Pengguna Tap Menu E-Office]) --> CheckASN{"Apakah Pengguna<br>Berperan Pegawai / ASN?"}
+    CheckASN -->|Bukan ASN / Warga Umum| Deny["Akses Ditolak / Menu Tersembunyi:<br>Khusus Pegawai Pemkab Jombang"]
+    CheckASN -->|Pegawai / ASN| Dash["Dashboard E-Office:<br>Foto, NIP, Nama, OPD, Jabatan & Presensi Hari Ini"]
+    
+    Dash --> M1["1. Presensi (Read-Only)<br>Rekap & Histori Bulanan"]
+    Dash --> M2["2. Aktivitas Pegawai<br>List, Detail RHK, Tambah/Ubah/Hapus"]
+    Dash --> M3{"3. Verifikasi Aktivitas<br>Apakah Role Kepala Bidang?"}
+    Dash --> M4["4. TPP Pegawai<br>Hit API TPP & Render Respons HTML Dinamis"]
+
+    M3 -->|Ya: Kepala Bidang| Verif["Aktif: Daftar Bawahan, Poin Capaian,<br>Verifikasi Satuan & Bulk (Setujui/Tolak + Catatan)"]
+    M3 -->|Tidak: Staff| Disabled["Tombol Disabled + Proteksi API 403 Forbidden"]
+```
+
+#### Rincian Sub-Modul E-Office ASN
+
+| Sub-Modul | Target Pengguna | Mekanisme & Fitur Operasional |
+|---|---|---|
+| **1. Presensi (*Read-Only*)** | Seluruh ASN (Staff & Kabid) | Menampilkan metrik periode bulan (`Jumlah Hari`, `Hari Efektif`, `Jumlah Presensi`), status `HARI INI`, serta daftar histori `Presensi Masuk` & `Presensi Pulang` lengkap dengan jadwal dan badge status (`Tepat Waktu`, `Terlalu Cepat`, `Belum Presensi`). Modul ini **hanya menampilkan histori** (tanpa input absen/kamera). |
+| **2. Aktivitas Pegawai** | Seluruh ASN (Staff & Kabid) | Menampilkan ringkasan metrik (`Total Aktivitas`, `Disetujui`, `Pending`), kartu rekap per tanggal, `Detail Aktivitas` (`RHK`, `Beban Kerja`, `Jenis Aktivitas`, `Durasi`, `Poin`), form `Tambah Aktivitas` (dengan pembatasan rentang tanggal pengisian aktif, pilihan RHK & aktivitas, durasi, deskripsi), serta aksi `Ubah`/`Hapus` untuk aktivitas berstatus `Menunggu verifikasi` dan kotak `Catatan Verifikator` untuk yang sudah diverifikasi. |
+| **3. Verifikasi Aktivitas** | **Khusus Kepala Bidang / Atasan** *(Disabled bagi Staff)* | Menampilkan pemilih `Periode Bulan`, daftar bawahan lengkap dengan metrik `SETUJU`/`TOLAK`/`PENDING` & progress bar capaian poin bulanan. Kepala Bidang dapat membuka detail rekap bawahan lalu memverifikasi secara **satuan** atau **massal (`Pilih semua` $\rightarrow$ `Verifikasi X Aktivitas`)** dengan hasil `Setujui` atau `Tolak` beserta `Catatan Verifikator`. |
+| **4. TPP (Tambahan Penghasilan Pegawai)** | Seluruh ASN (Staff & Kabid) | Aplikasi memanggil endpoint API TPP Pemkab Jombang menggunakan Bearer Token SSO Keycloak. Server mengembalikan **respons berformat HTML dinamis** yang langsung di-render oleh aplikasi mobile sehingga struktur tabel, komponen potongan, dan tampilan rincian TPP dapat diperbarui kapan saja dari sisi server tanpa perlu update aplikasi. |
+
+---
+
+### 10.8. Alur Proses Modul Berita Daerah ("Kabar Jombang") `🆕 [UPDATE v1.1]`
+
+```mermaid
+flowchart LR
+    Home["Beranda: Kabar Jombang Hari Ini<br>(Carousel Kartu + Lihat Semua)"] -->|Tap Kartu| Detail["Halaman Detail Berita<br>(Hero Image, Kategori, Tanggal,<br>Penulis, Ringkasan & Isi Lengkap)"]
+    Home -->|Tap Lihat Semua| List["Halaman Daftar Kabar Jombang<br>(Sumber: jombangkab.go.id/berita)"]
+    List --> Search["Pencarian Kata Kunci & Filter:<br>Jenis Berita + Rentang Tanggal (Mulai - Akhir)"]
+    Search --> List
+    List -->|Tap Artikel| Detail
+```
+
+---
+
+### 10.9. Alur Proses Modul Direktori Point-of-Interest (POI) & Google Maps `🆕 [UPDATE v1.1]`
+
+```mermaid
+flowchart TD
+    Home["Beranda: Jelajahi Tempat Iconic<br>(Preview Peta + Tekan disini untuk mencari)"] --> Map["Layar Peta Interaktif POI Full-Screen<br>(Marker POI, Lokasi GPS User, Re-Center)"]
+    Map --> Filter["Filter Chip Kategori & Search Bar POI"]
+    Filter --> Map
+    Map -->|Tap Marker POI| Sheet["Bottom Sheet Detail POI:<br>Nama, Kategori, Alamat, Deskripsi, Galeri Foto, Share"]
+    Sheet -->|Tap 'Rute ke Sana'| GMaps["Buka Aplikasi Google Maps (Intent Koordinat Lat/Lng)<br>atau Fallback Browser Google Maps"]
+```
+
+---
+
+### 10.10. Alur Proses Modul BUTTON TELEPON (Call Center 112) `🆕 [UPDATE v1.1]`
+
+```mermaid
+flowchart LR
+    Nav["Bottom Navigation Bar:<br>Tap Menu 'Call 112'"] --> Popup{"Pop-up Konfirmasi<br>Hubungi Call Center 112?"}
+    Popup -->|Tap 'Batal'| Stay["Pop-up Tertutup<br>Tetap di Halaman Sebelumnya"]
+    Popup -->|Tap 'Ya'| Dialer["Panggil Intent tel:112 (url_launcher)<br>Buka Phone Dialer OS dengan Angka 112 Terisi"]
+```
+
+---
+
+### 10.11. Alur Proses Lupa & Reset Kata Sandi via Tautan Email Keycloak `🆕 [UPDATE v1.1]`
+
+Sesuai arsitektur standar Keycloak SSO (`sso-v2.jombangkab.go.id`), mekanisme pemulihan kata sandi menggunakan **tautan resmi email (*reset password link*)**, bukan OTP in-app:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Pengguna (Warga / ASN)
+    participant APP as JOSS Mobile
+    participant KC as Keycloak SSO Server
+    participant MAIL as Inbox Email Pengguna
+
+    U->>APP: Tap "Lupa kata sandi?" di Halaman Login
+    APP->>KC: Kirim Permohonan Reset (Input Email / Flow Recovery Keycloak)
+    KC-->>MAIL: Kirim Email Resmi Berisi Tautan Reset Password (Single-Use & Expiring)
+    APP-->>U: Tampilkan Halaman Konfirmasi "Periksa email Anda"
+    U->>MAIL: Buka Email & Klik Tautan Reset Password
+    MAIL->>KC: Akses Halaman Pembaruan Sandi Resmi Keycloak
+    U->>KC: Masukkan Kata Sandi Baru & Konfirmasi Sesuai Password Policy
+    KC-->>U: Konfirmasi Berhasil Diperbarui
+    U->>APP: Kembali ke JOSS Mobile & Login dengan Kata Sandi Baru
+```
+
+---
+
+### 10.12. Alur Proses Modul Presensi Non-ASN (Geofencing GPS & Swafoto) `🆕 [UPDATE v1.1]`
+
+Berbeda dengan modul Presensi di dalam E-Office ASN yang bersifat *read-only* (hanya histori), modul **Presensi Non-ASN** di bawah kategori **Kepegawaian** menyediakan alur *clock-in* dan *clock-out* secara *native* untuk Tenaga Kerja Non-ASN.
+
+```mermaid
+flowchart TD
+    Start([Tap Menu Presensi Non ASN]) --> CheckRole{"Apakah Akun<br>Tenaga Kerja Non-ASN?"}
+    CheckRole -->|Bukan Non-ASN / Warga| Deny["Akses Ditolak:<br>Khusus Tenaga Kerja Non-ASN"]
+    CheckRole -->|Non-ASN| MapView["Tampilkan Peta GPS, Status GPS,<br>Jam Real-Time WIB & Tab Masuk/Pulang"]
+    MapView --> Security{"Cek GPS Aktif, Radius Geofencing,<br>Anti-Fake GPS & Anti-Root"}
+    Security -->|Gagal / Mock / Luar Radius| Block["Blokir Presensi & Tampilkan<br>Peringatan Lokasi/Keamanan"]
+    Security -->|Valid| Cam["Tap KIRIM PRESENSI MASUK / PULANG<br>Buka Kamera Depan: Verifikasi Presensi"]
+    Cam --> Preview["Layar Pratinjau Verifikasi Presensi<br>(Ulangi atau Simpan & Kirim Sekarang)"]
+    Preview -->|Ulangi| Cam
+    Preview -->|Simpan & Kirim Sekarang| Submit["POST Clock-In / Clock-Out<br>(Lat, Lng, Timestamp, Swafoto)"]
+    Submit --> Update["Kartu Hari Ini & Sheet Rekap Presensi<br>(Tepat Waktu / Terlambat / Terlalu Cepat)"]
 ```
 
 ---
@@ -592,13 +741,16 @@ Tim Pengembang MBO bertanggung jawab penuh atas perancangan, pengembangan, pengu
 | **1** | **Fondasi Arsitektur & State Management** | *Clean Architecture* & BLoC Pattern | Membangun struktur 3 lapis (*Presentation, Domain, Data*), *Dependency Injection* (`get_it` & `injectable`), serta penanganan galat fungsional (`fpdart` *Either Failure*). |
 | **2** | **Keamanan & Enkripsi Kredensial** | *Secure Storage* & Binarization | Implementasi penyimpanan sesi Keycloak ke *Android KeyStore / iOS Keychain* via `flutter_secure_storage` serta pengaburan kode rahasia (`KEYCLOAK_CLIENT_SECRET`) via `envied`. |
 | **3** | **Autentikasi SSO Keycloak Terpusat** | `AuthBloc` & OIDC ROPC Flow | Integrasi login OAuth 2.0 ke `https://sso-v2.jombangkab.go.id`, pengelolaan token (`access_token`, `refresh_token`), *auto-login*, interceptor auto-refresh, dan pencabutan sesi (*logout*). |
-| **4** | **Pendaftaran Warga & e-KYC 4 Langkah** | `RegistrationBloc` & `KycBloc` | Membangun alur 4 langkah formulir (Data diri, Kontak WA format `+62`/`08`, Alamat dinamis, Unggah berkas KTP & Selfie) dan integrasi multipart ke `micro-joss-daftar`. |
+| **4** | **Pendaftaran Warga & e-KYC 3 Langkah `🆕 [UPDATE v1.1]`** | `RegistrationBloc` & `KycBloc` | Membangun alur 3 langkah formulir (1: Data diri, Kontak WA format `+62`/`08` & Sandi; 2: Alamat dinamis; 3: Unggah berkas KTP & Selfie + S&K) dan integrasi multipart ke `micro-joss-daftar`. |
 | **5** | **Integrasi Cascading Master Wilayah** | `WilayahBloc` | Integrasi API hierarkis master wilayah (`micro-wilayah-administratif`) dari Provinsi $\rightarrow$ Kabupaten $\rightarrow$ Kecamatan $\rightarrow$ Kelurahan secara real-time. |
 | **6** | **Katalog Menu & Pelacak Akses** | `ServicesBloc` | Menampilkan direktori layanan dan kategori dari `micro-joss-menu`, filter pencarian instan (*real-time search*), serta mencatat analitik klik via `POST /counter`. |
 | **7** | **In-App WebView SSO Gateway** | `flutter_inappwebview` | Membuka portal web eksternal/OPD di dalam aplikasi dengan penyuntikan token SSO otomatis (`/mobile?token=<access_token>`) saat `authBypassMobile == true`. |
-| **8** | **Penerima Push & Local Notification** | `NotificationBloc` & `NotificationListBloc` | Integrasi Firebase Messaging (FCM), registrasi token perangkat, penanganan *high importance channel* lokal, dan UI Pusat Riwayat Notifikasi. |
-| **9** | **Dashboard, UI/UX & Profil Dinamis** | Beranda & AppSidebar Drawer | Antarmuka responsif (Light Mode standar), banner status KYC, grid layanan terpopuler, dan header adaptif profil warga/ASN. |
-| **10** | **Alih Pengetahuan (ToT)** | Workshop & Evaluasi Teknis | Melatih programmer Kominfo mengenai pemeliharaan source code Flutter, BLoC, dan manajemen token Keycloak. |
+| **8** | **Penerima Push & Pusat Notifikasi `🆕 [UPDATE v1.1]`** | `NotificationBloc` & `NotificationListBloc` | Integrasi Firebase Messaging (FCM Dual-Mode: Broadcast & Personal), *high importance channel* lokal, pengelompokan tanggal, badge unread, serta tombol aksi dokumen (`Bukti Pengambilan`, `Unduh PDF`, `Lihat Berkas`). |
+| **9** | **Modul E-Office ASN (Khusus Pegawai) `🆕 [UPDATE v1.1]`** | Modul E-Office Flutter | Antarmuka khusus pegawai (`ROLE_ASN`) meliputi: Presensi (*Read-Only* histori), Aktivitas (input/detail RHK/ubah/hapus), Verifikasi Aktivitas (khusus Kepala Bidang; *disabled* untuk Staff), dan TPP (render respons HTML dinamis dari API). |
+| **10** | **Modul Presensi Non-ASN `🆕 [UPDATE v1.1]`** | Modul Presensi GPS & Swafoto | Khusus Tenaga Kerja Non-ASN (`ROLE_NON_ASN`): peta GPS, status `GPS Sudah/Belum Aktif`, geofencing radius kantor, Anti-Fake GPS & Anti-Root, kamera swafoto + pratinjau, *clock-in*/*clock-out*, dan sheet rekap riwayat presensi. |
+| **10** | **Modul Publik: Berita, POI & Call 112 `🆕 [UPDATE v1.1]`** | Modul Berita, POI Map & `url_launcher` | Feeds berita *Kabar Jombang* (pencarian & filter tanggal/jenis), peta interaktif POI dengan tombol *Rute ke Sana* ke Google Maps, serta tombol darurat *Call 112* dengan pop-up konfirmasi sebelum membuka dialer OS. |
+| **11** | **Dashboard, UI/UX & Profil Dinamis** | Beranda & AppSidebar Drawer | Antarmuka responsif (Light Mode standar), banner status KYC, grid layanan terpopuler, dan header adaptif profil warga/ASN. |
+| **12** | **Alih Pengetahuan (ToT)** | Workshop & Evaluasi Teknis | Melatih programmer Kominfo mengenai pemeliharaan source code Flutter, BLoC, dan manajemen token Keycloak. |
 
 ---
 
@@ -620,7 +772,7 @@ Guna mendukung berjalannya modul-modul native dan integrasi portal secara utuh, 
 
 ---
 
-### 13.3. Matriks Kebutuhan Fungsional Lengkap (FR-01 s/d FR-27)
+### 13.3. Matriks Kebutuhan Fungsional Lengkap (FR-01 s/d FR-30) `🆕 [UPDATE v1.1]`
 
 Matriks ini merangkum seluruh fungsionalitas sistem yang menggabungkan implementasi aplikasi mobile oleh MBO dan pemenuhan PR backend oleh Diskominfo:
 
@@ -629,7 +781,7 @@ Matriks ini merangkum seluruh fungsionalitas sistem yang menggabungkan implement
 | **FR-01** | Login SSO Keycloak | Autentikasi OAuth 2.0 ROPC grant ke server Keycloak (`sso-v2.jombangkab.go.id`). | **MBO (Mobile)** | **High** |
 | **FR-02** | Refresh Token Otomatis | Peremajaan token transparan di latar belakang sebelum kedaluwarsa. | **MBO (Mobile)** | **High** |
 | **FR-03** | Penyimpanan Kredensial Aman | Kredensial sesi disimpan di KeyStore Android / Keychain iOS. | **MBO (Mobile)** | **High** |
-| **FR-04** | Pendaftaran Warga 4 Langkah | Formulir registrasi data diri, kontak WA, domisili berjenjang, dan berkas KYC. | **MBO (Mobile)** | **High** |
+| **FR-04** | Pendaftaran Warga 3 Langkah `🆕 [UPDATE v1.1]` | Formulir registrasi 3 langkah: (1) Data diri, kontak WA & sandi, (2) Domisili berjenjang, (3) Berkas KYC & persetujuan S&K. | **MBO (Mobile)** | **High** |
 | **FR-05** | Cascading Master Wilayah | Pengambilan dinamis Provinsi $\rightarrow$ Kabupaten $\rightarrow$ Kecamatan $\rightarrow$ Kelurahan. | **MBO (Mobile)** | **High** |
 | **FR-06** | Unggah Dokumen KYC | Kompresi dan upload berkas foto KTP serta foto selfie wajah via multipart. | **MBO (Mobile)** | **High** |
 | **FR-07** | Banner & Status KYC | Menampilkan status verifikasi akun (Belum, Menunggu, Terverifikasi, Ditolak). | **MBO (Mobile)** | **High** |
@@ -638,21 +790,24 @@ Matriks ini merangkum seluruh fungsionalitas sistem yang menggabungkan implement
 | **FR-10** | Direktori Katalog Layanan | Katalog lengkap layanan OPD terfilter berdasarkan kategori bidang. | **MBO (Mobile)** | **High** |
 | **FR-11** | In-App WebView SSO Bypass | Membuka web dinas dengan injeksi token otomatis (`?token=<access_token>`). | **MBO & Kominfo** | **High** |
 | **FR-12** | Pelacak Akses (Counter) | Pencatatan statistik klik/akses warga ke `micro-joss-menu/counter`. | **MBO (Mobile)** | **Medium** |
-| **FR-13** | Registrasi Token FCM | Mengambil token FCM perangkat dan memperbarui status registrasi. | **MBO & Kominfo** | **High** |
+| **FR-13** | Registrasi & Unlink Token FCM | Mengambil token FCM perangkat, mendaftarkan ke backend saat login, dan memutus relasi saat logout. | **MBO & Kominfo** | **High** |
 | **FR-14** | Notifikasi Lokal Heads-Up | Menampilkan notifikasi prioritas tinggi saat aplikasi berada di foreground. | **MBO (Mobile)** | **High** |
-| **FR-15** | Pusat Riwayat Notifikasi | Layar riwayat notifikasi dengan filter tab (Semua, Pengumuman, Layanan). | **MBO (Mobile)** | **Medium** |
-| **FR-16** | Permohonan Reset Sandi | Formulir bantuan lupa kata sandi melalui tautan resmi Keycloak. | **MBO (Mobile)** | **Medium** |
+| **FR-15** | Pusat Notifikasi & Aksi Berkas `🆕 [UPDATE v1.1]` | Layar notifikasi terkelompok tanggal (`HARI INI`/`KEMARIN`), dot badge Beranda, serta tombol aksi dokumen (`Bukti Pengambilan`, `Unduh PDF`, `Lihat Berkas`). | **MBO (Mobile)** | **Medium** |
+| **FR-16** | Reset Sandi via Link Keycloak `🆕 [UPDATE v1.1]` | Permohonan lupa kata sandi melalui tautan resmi email Keycloak (*single-use & expiring link*). | **MBO & Kominfo** | **Medium** |
 | **FR-17** | Layar Profil Pengguna | Informasi akun terperinci warga/ASN dan status identitas kependudukan digital. | **MBO (Mobile)** | **High** |
 | **FR-18** | Tautan Kebijakan Privasi | Menampilkan dokumen hukum privasi dan syarat ketentuan via webview. | **MBO (Mobile)** | **High** |
 | **FR-19** | Integrasi Helpdesk Pemkab | Akses pintas ke portal tiket bantuan `helpdesk.jombangkab.go.id`. | **MBO (Mobile)** | **Medium** |
 | **FR-20** | Tentang Aplikasi & Versi | Layar About dengan info versi rilis, logo resmi Pemkab, dan hak cipta. | **MBO (Mobile)** | **Low** |
 | **FR-21** | Obfuscation Rahasia Aplikasi | Pengaburan client secret Keycloak ke format biner menggunakan `envied`. | **MBO (Mobile)** | **High** |
-| **FR-22** | Modul Native E-Office ASN | Antarmuka native rekap presensi, aktivitas, verifikasi bawahan, dan rincian TPP. | **MBO & Kominfo** | **High** |
-| **FR-23** | Modul Native Push Notification | Penanganan dan penerimaan pesan seketika dari backend Pemkab ke ponsel. | **MBO & Kominfo** | **High** |
-| **FR-24** | Modul Native Button Telepon | Direct call native ke Call Center 112 Jombang Siaga & kontak darurat daerah. | **MBO & Kominfo** | **High** |
-| **FR-25** | Modul Native Berita Jombangkab | Carousel headline slider dan daftar berita resmi daerah dari portal Pemkab. | **MBO & Kominfo** | **High** |
-| **FR-26** | Modul Native Point-of-Interest | Direktori fasilitas publik daerah dalam mode List dan Peta Interaktif (Map). | **MBO & Kominfo** | **Medium** |
+| **FR-22** | Modul E-Office: Presensi Read-Only & Aktivitas `🆕 [UPDATE v1.1]` | Khusus ASN: Rekap/histori Presensi (*read-only*, tanpa absen) serta Aktivitas (list, detail RHK, tambah dengan batasan tanggal, ubah, hapus). | **MBO & Kominfo** | **High** |
+| **FR-23** | Modul Native Push Notification | Penanganan dan penerimaan pesan seketika (Broadcast Topic & Personal User ID) dari backend Pemkab ke ponsel. | **MBO & Kominfo** | **High** |
+| **FR-24** | Modul Native BUTTON TELEPON `🆕 [UPDATE v1.1]` | Tombol `Call 112` di navigasi bawah yang memunculkan pop-up konfirmasi terlebih dahulu lalu membuka Phone Dialer OS (`tel:112`). | **MBO & Kominfo** | **High** |
+| **FR-25** | Modul Native Berita Kabar Jombang `🆕 [UPDATE v1.1]` | Carousel Beranda (*Kabar Jombang Hari Ini*), daftar berita `jombangkab.go.id`, pencarian, filter `Jenis Berita` & rentang `Tanggal`, dan Detail Berita. | **MBO & Kominfo** | **High** |
+| **FR-26** | Modul Native Point-of-Interest (POI) `🆕 [UPDATE v1.1]` | Peta interaktif lokasi POI dengan chip kategori, pencarian, bottom sheet detail + galeri, dan tombol *Rute ke Sana* ke Google Maps. | **MBO & Kominfo** | **Medium** |
 | **FR-27** | Integrasi Web SSO Eksisting | SSO Bypass ke sistem web eksisting daerah (E-Office, E-Monev, E-Cloud, Talenta). | **MBO & Kominfo** | **High** |
+| **FR-28** | Modul E-Office: Verifikasi Aktivitas Bawahan `🆕 [UPDATE v1.1]` | Khusus Role **Kepala Bidang**: Daftar bawahan, capaian poin bulanan, verifikasi satuan & *bulk* (`Setujui`/`Tolak` + catatan). Tombol **disabled** untuk Role Staff. | **MBO & Kominfo** | **High** |
+| **FR-29** | Modul E-Office: TPP HTML Dinamis `🆕 [UPDATE v1.1]` | Khusus ASN: Memanggil API TPP Pemkab Jombang dengan Bearer Token dan me-render respons **HTML dinamis** agar format rincian fleksibel. | **MBO & Kominfo** | **High** |
+| **FR-30** | Modul Native Presensi Non-ASN `🆕 [UPDATE v1.1]` | Khusus Tenaga Kerja Non-ASN: Peta GPS, geofencing radius, Anti-Fake GPS/Root, swafoto verifikasi *clock-in*/*clock-out* beserta pratinjau, dan rekap riwayat presensi. | **MBO & Kominfo** | **High** |
 
 ---
 
@@ -680,19 +835,33 @@ Setiap fungsi dan logika dalam aplikasi JOSS Mobile terikat pada aturan bisnis b
 * **`[BR-11]` Otoritas Pengiriman Broadcast:** Notifikasi masal pengumuman daerah hanya dapat dipicu oleh administrator terverifikasi di Bidang IKP atau Aptika Diskominfo Jombang.
 * **`[BR-12]` Kebijakan DND (Do Not Disturb):** Notifikasi pengumuman non-darurat dibatasi pengirimannya antara pukul 07.00 WIB hingga 21.00 WIB guna menjaga kenyamanan pengguna.
 
+### 14.5. Aturan Bisnis Modul E-Office ASN (Khusus Pegawai) `🆕 [UPDATE v1.1]`
+* **`[BR-13]` Akses Eksklusif Pegawai/ASN:** Seluruh modul **E-Office** hanya boleh diakses oleh pengguna yang terotentikasi sebagai Pegawai/ASN (`ROLE_ASN`). Pengguna umum (`ROLE_WARGA_UNVERIFIED` / `ROLE_WARGA_VERIFIED`) tidak diperbolehkan membuka menu maupun endpoint API E-Office.
+* **`[BR-14]` Pemisahan Role Kepala Bidang vs Staff:** Fitur **Verifikasi Aktivitas** hanya aktif bagi **Kepala Bidang / Atasan** (`ROLE_ASN_KABID`). Bagi pegawai **Staff / Non-Atasan** (`ROLE_ASN_STAFF`), tombol Verifikasi Aktivitas wajib berstatus **disabled** pada antarmuka dan API verifikasi wajib menolak permintaan dengan `403 Forbidden`.
+* **`[BR-15]` Modul Presensi Bersifat Read-Only:** Modul **Presensi** pada E-Office Mobile hanya menampilkan status hari ini dan rekap/histori kehadiran bulanan (*view-only*) tanpa aksi pengajuan absensi masuk/pulang.
+* **`[BR-16]` Batasan Input, Ubah & Hapus Aktivitas:** Pegawai hanya dapat menginput aktivitas pada rentang tanggal aktif yang ditetapkan oleh aturan unit kerja, dan aksi **Ubah** / **Hapus** hanya tersedia selama aktivitas masih berstatus **`Menunggu verifikasi`**. Aktivitas yang sudah **`Disetujui`** atau **`Ditolak`** terkunci dan hanya menampilkan **`Catatan Verifikator`**.
+* **`[BR-17]` Render HTML Dinamis pada TPP:** Tampilan rincian **TPP** tidak di-*hardcode* struktur tabelnya di aplikasi mobile, melainkan langsung me-render respons **HTML** yang dikembalikan oleh API Pemkab Jombang agar penyesuaian komponen perhitungan dapat dilakukan secara dinamis dari sisi server.
+* **`[BR-18]` Akses Eksklusif & Keamanan Presensi Non-ASN:** Modul **Presensi Non-ASN** hanya dapat diakses oleh **Tenaga Kerja Non-ASN** (`ROLE_NON_ASN`), mewajibkan GPS aktif di dalam radius geofencing penempatan, swafoto verifikasi *real-time*, serta wajib memblokir perangkat terdeteksi *Fake GPS / Mock Location* atau *Root / Custom ROM*.
+
+### 14.6. Aturan Bisnis Modul Berita, POI & Button Telepon 112 `🆕 [UPDATE v1.1]`
+* **`[BR-19]` Konfirmasi Pop-up Call 112:** Penekanan tombol **`Call 112`** pada Bottom Navigation Bar tidak boleh langsung memicu panggilan suara secara otomatis; aplikasi wajib menampilkan pop-up dialog konfirmasi (`Ya` / `Batal`) terlebih dahulu sebelum membuka Phone Dialer bawaan OS (`tel:112`).
+* **`[BR-20]` Navigasi POI melalui Google Maps:** Modul **Direktori POI** menampilkan peta interaktif, kategori, pencarian, dan detail tempat beserta galeri foto; navigasi rute (*turn-by-turn*) didelegasikan ke aplikasi **Google Maps** eksternal (atau fallback browser Google Maps) melalui tombol **`Rute ke Sana`** berbekal koordinat `latitude` & `longitude` resmi dari Diskominfo.
+
 ---
 
 ## 15. JENIS PENGGUNA
 
-Profil pengguna sistem JOSS Mobile dikelompokkan ke dalam 5 peran utama (*roles*):
+Profil pengguna sistem JOSS Mobile dikelompokkan ke dalam 7 peran utama (*roles*) `🆕 [UPDATE v1.1]`:
 
 | No | Jenis Pengguna | Nama Peran (Role) | Deskripsi Tanggung Jawab & Karakteristik |
 |---|---|---|---|
-| 1 | **Masyarakat Umum (Belum KYC)** | `ROLE_WARGA_UNVERIFIED` | Penduduk yang telah mendaftarkan akun dasar namun belum mengunggah atau dokumen KYC-nya masih dalam proses verifikasi. Dapat melihat informasi umum, berita, dan katalog layanan publik. |
-| 2 | **Masyarakat Terverifikasi (KYC Verified)** | `ROLE_WARGA_VERIFIED` | Warga Kabupaten Jombang yang NIK dan dokumen fisik KTP-nya telah diverifikasi oleh Diskominfo. Berhak mengakses seluruh layanan publik terpadu, SSO bypass ke web OPD, dan mengajukan permohonan digital. |
-| 3 | **Pegawai / ASN Pemkab Jombang** | `ROLE_ASN` | Aparatur Sipil Negara di lingkungan Pemkab Jombang yang akunnya tersinkronisasi dengan Simpeg BKPSDM. Memiliki akses ke layanan warga ditambah akses khusus ke sistem kedinasan internal. |
-| 4 | **Admin / Verifikator Diskominfo** | `ROLE_ADMIN_VERIFIKATOR` | Petugas teknis Diskominfo yang bertugas memvalidasi kelayakan berkas KYC warga, mengelola katalog layanan di portal, serta memantau operasional aplikasi. |
-| 5 | **Super Administrator Sistem** | `ROLE_SUPERADMIN` | Administrator senior Bidang Aptika Diskominfo yang memegang otoritas penuh manajemen Realm Keycloak, kredensial OAuth, penyiaran notifikasi global, dan konfigurasi server. |
+| 1 | **Masyarakat Umum (Belum KYC)** | `ROLE_WARGA_UNVERIFIED` | Penduduk yang telah mendaftarkan akun dasar namun belum mengunggah atau dokumen KYC-nya masih dalam proses verifikasi. Dapat melihat informasi umum, berita, POI, Call 112, dan katalog layanan publik. |
+| 2 | **Masyarakat Terverifikasi (KYC Verified)** | `ROLE_WARGA_VERIFIED` | Warga Kabupaten Jombang yang NIK dan dokumen fisik KTP-nya telah diverifikasi oleh Diskominfo. Berhak mengakses seluruh layanan publik terpadu, SSO bypass ke web OPD publik, berita, POI, dan Call 112 (tidak memiliki akses E-Office ASN maupun Presensi Non-ASN). |
+| 3 | **Tenaga Kerja Non-ASN Pemkab Jombang** | `ROLE_NON_ASN` | Pegawai non-ASN / kontrak di lingkungan Pemkab Jombang. Memiliki akses layanan publik ditambah akses modul **Presensi Non-ASN** (GPS geofencing, swafoto masuk/pulang, dan riwayat presensi). |
+| 4 | **Pegawai / Staff ASN Pemkab Jombang** | `ROLE_ASN` / `ROLE_ASN_STAFF` | Aparatur Sipil Negara non-atasan di lingkungan Pemkab Jombang. Memiliki akses layanan publik + akses **E-Office** (Presensi *read-only*, Aktivitas input/ubah/hapus, TPP HTML), namun tombol **Verifikasi Aktivitas** dalam kondisi **disabled**. |
+| 5 | **Kepala Bidang / Atasan ASN** | `ROLE_ASN_KABID` | Pejabat/atasan ASN di lingkungan Pemkab Jombang. Memiliki seluruh hak akses Staff ditambah hak aktif modul **Verifikasi Aktivitas** untuk meninjau, menyetujui, atau menolak aktivitas bawahan (satuan maupun *bulk*). |
+| 6 | **Admin / Verifikator Diskominfo** | `ROLE_ADMIN_VERIFIKATOR` | Petugas teknis Diskominfo yang bertugas memvalidasi kelayakan berkas KYC warga, mengelola katalog layanan di portal, serta memantau operasional aplikasi. |
+| 7 | **Super Administrator Sistem** | `ROLE_SUPERADMIN` | Administrator senior Bidang Aptika Diskominfo yang memegang otoritas penuh manajemen Realm Keycloak, kredensial OAuth, penyiaran notifikasi global, dan konfigurasi server. |
 
 ---
 
@@ -700,18 +869,23 @@ Profil pengguna sistem JOSS Mobile dikelompokkan ke dalam 5 peran utama (*roles*
 
 Matriks otorisasi berikut menguraikan hak akses pengguna terhadap setiap modul fitur utama dengan notasi CRUD (*Create, Read, Update, Delete*):
 
-| No | Modul / Fitur Aplikasi | Warga Belum KYC | Warga Terverifikasi | ASN Pemkab | Admin Verifikator | Superadmin |
-|---|---|---|---|---|---|---|
-| 1 | **Registrasi Akun Baru** | C | - | - | - | - |
-| 2 | **Unggah Berkas KYC (KTP/Selfie)**| C, U | R | - | - | - |
-| 3 | **Login & Sesi SSO Keycloak** | R, U | R, U | R, U | R, U | R, U, D |
-| 4 | **Katalog & Direktori Layanan** | R | R | R | C, R, U, D | C, R, U, D |
-| 5 | **In-App WebView SSO Bypass** | - | R (Layanan Publik) | R (Publik + ASN) | R | R |
-| 6 | **Pusat Riwayat Notifikasi** | R | R | R | C, R | C, R, U, D |
-| 7 | **Verifikasi / Approval KYC** | - | - | - | R, U | R, U, D |
-| 8 | **Pengaturan Profil Akun** | R, U | R, U | R, U | R, U | R, U, D |
-| 9 | **Broadcast Notifikasi Daerah** | - | - | - | C, R | C, R, U, D |
-| 10 | **Audit Log & Analitik Akses** | - | - | - | R | R, D |
+| No | Modul / Fitur Aplikasi | Warga Belum KYC | Warga Terverifikasi | Tenaga Kerja Non-ASN | Staff ASN | Kepala Bidang ASN | Admin Verifikator | Superadmin |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **Registrasi Akun Baru** | C | - | - | - | - | - | - |
+| 2 | **Unggah Berkas KYC (KTP/Selfie)**| C, U | R | R | - | - | - | - |
+| 3 | **Login, Reset Sandi & Sesi SSO** | R, U | R, U | R, U | R, U | R, U | R, U | R, U, D |
+| 4 | **Katalog Layanan, Berita & POI** | R | R | R | R | R | C, R, U, D | C, R, U, D |
+| 5 | **Button Telepon (Call 112)** | R | R | R | R | R | R | R |
+| 6 | **In-App WebView SSO Bypass** | - | R (Layanan Publik) | R (Publik + Non-ASN) | R (Publik + ASN) | R (Publik + ASN) | R | R |
+| 7 | **Pusat Notifikasi & Aksi Berkas** | R | R | R | R | R | C, R | C, R, U, D |
+| 8 | **Presensi Non-ASN (GPS & Swafoto)** | - | - | C, R | - | - | - | R |
+| 9 | **E-Office: Presensi (Read-Only) & TPP HTML** | - | - | - | R | R | - | R |
+| 10 | **E-Office: Aktivitas Pegawai** | - | - | - | C, R, U, D | C, R, U, D | - | R |
+| 11 | **E-Office: Verifikasi Aktivitas Bawahan** | - | - | - | - *(Disabled)* | R, U *(Approve/Tolak)* | - | R |
+| 12 | **Verifikasi / Approval KYC Warga** | - | - | - | - | - | R, U | R, U, D |
+| 13 | **Pengaturan Profil Akun** | R, U | R, U | R, U | R, U | R, U | R, U | R, U, D |
+| 14 | **Broadcast Notifikasi Daerah** | - | - | - | - | - | C, R | C, R, U, D |
+| 15 | **Audit Log & Analitik Akses** | - | - | - | - | - | R | R, D |
 
 *Keterangan: C = Create; R = Read; U = Update; D = Delete; (-) = Tidak Memiliki Hak Akses.*
 
@@ -743,7 +917,7 @@ Pemerintah Kabupaten Jombang bertindak sebagai **Pengendali Data Pribadi** (*Dat
 Data yang dikelola mencakup data pribadi umum (nama lengkap, jenis kelamin, alamat domisili) dan data pribadi spesifik/sensitif (NIK, data biometrik/foto wajah, serta data dokumen kependudukan).
 
 ### 18.3. Prinsip Pemrosesan Data
-1. **Dasar Hukum & Persetujuan Sah (*Consent*):** Pemrosesan data dilakukan atas dasar persetujuan eksplisit dari pemilik data pribadi melalui klausul persetujuan Syarat & Ketentuan pada Langkah ke-4 pendaftaran.
+1. **Dasar Hukum & Persetujuan Sah (*Consent*):** Pemrosesan data dilakukan atas dasar persetujuan eksplisit dari pemilik data pribadi melalui klausul persetujuan Syarat & Ketentuan pada Langkah ke-3 pendaftaran.
 2. **Pembatasan Tujuan (*Purpose Limitation*):** Data NIK dan foto KTP hanya digunakan untuk memvalidasi keaslian pemohon layanan dan dilarang diserahkan kepada pihak komersial mana pun.
 3. **Minimasi Data (*Data Minimization*):** Aplikasi hanya meminta data yang mutlak diperlukan untuk keperluan administrasi pelayanan pemerintahan.
 4. **Akurasi Data (*Data Accuracy*):** Pengguna diberikan hak untuk memperbarui informasi kontak dan alamat jika terjadi perubahan domisili.
@@ -794,16 +968,20 @@ flowchart TD
 ```
 
 ### 19.1. Integrasi Sistem Internal Pemkab Jombang
-1. **Keycloak Identity Provider:** Menjadi repositori terpusat akun ASN dan warga Kabupaten Jombang.
+1. **Keycloak Identity Provider:** Menjadi repositori terpusat akun ASN dan warga Kabupaten Jombang, termasuk alur pemulihan kata sandi via tautan email resmi.
 2. **Microservice Profil:** Menyediakan data demografi terpadu pengguna untuk ditampilkan pada antarmuka aplikasi.
-3. **Microservice Pendaftaran & KYC:** Mengelola alur pendaftaran 4 tahap, penyimpanan citra KTP/selfie, dan status pengesahan akun.
+3. **Microservice Pendaftaran & KYC:** Mengelola alur pendaftaran 3 tahap, penyimpanan citra KTP/selfie, dan status pengesahan akun.
 4. **Microservice Menu & Analitik:** Menyediakan katalog dinamis daftar layanan publik dan mencatat statistik klik pengguna.
 5. **Microservice Wilayah Administratif:** Menyediakan data master provinsi, kabupaten, kecamatan, dan kelurahan di Indonesia.
-6. **Sistem Web OPD Terintegrasi:** Menerima pengalihan pengguna melalui *In-App WebView* dengan parameter token aktif `/mobile?token=<access_token>`.
+6. **Backend API E-Office ASN:** Menyediakan endpoint histori Presensi (*read-only*), CRUD Aktivitas & RHK, Verifikasi Aktivitas khusus Kepala Bidang, serta API TPP yang mengembalikan format **HTML dinamis**.
+7. **Backend API Presensi Non-ASN:** Menyediakan endpoint status presensi hari ini, `clock-in`/`clock-out` berbasis koordinat geofencing dan swafoto, serta riwayat kehadiran Tenaga Kerja Non-ASN.
+7. **API Berita Daerah & Master Data POI:** Menyediakan feed berita resmi `jombangkab.go.id/berita` beserta filter kategori/tanggal serta data master koordinat lokasi fasilitas/wisata Kabupaten Jombang.
+8. **Sistem Web OPD Terintegrasi:** Menerima pengalihan pengguna melalui *In-App WebView* dengan parameter token aktif `/mobile?token=<access_token>`.
 
 ### 19.2. Integrasi Eksternal & Layanan Pihak Ketiga
-1. **Firebase Cloud Messaging (FCM):** Infrastruktur perutean dan penyiaran notifikasi ke jutaan perangkat mobile secara efisien dan hemat daya baterai.
-2. **Toko Aplikasi Resmi (Google Play Console & Apple Developer):** Jalur distribusi rilis resmi aplikasi biner (APK/AAB dan IPA) dengan kepatuhan terhadap kebijakan privasi Google dan Apple.
+1. **Firebase Cloud Messaging (FCM):** Infrastruktur perutean dan penyiaran notifikasi (Broadcast Topic & Personal) ke jutaan perangkat mobile secara efisien dan hemat daya baterai.
+2. **Google Maps & Phone Dialer OS (`url_launcher`):** Peluncuran navigasi rute tujuan POI langsung ke Google Maps (`lat/lng`) serta pembukaan Phone Dialer bawaan OS (`tel:112`) setelah konfirmasi pop-up Call Center 112.
+3. **Toko Aplikasi Resmi (Google Play Console & Apple Developer):** Jalur distribusi rilis resmi aplikasi biner (APK/AAB dan IPA) dengan kepatuhan terhadap kebijakan privasi Google dan Apple.
 
 ---
 
